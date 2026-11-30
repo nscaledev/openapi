@@ -4706,7 +4706,7 @@
             }
           },
           {
-            "description": "Repeatable, any-of.",
+            "description": "Exact; repeatable, any-of.",
             "in": "query",
             "name": "classifier",
             "required": false,
@@ -4714,7 +4714,9 @@
               "anyOf": [
                 {
                   "items": {
-                    "$ref": "#/components/schemas/ProfileClassifier"
+                    "maxLength": 64,
+                    "pattern": "^[a-z0-9][a-z0-9-]*$",
+                    "type": "string"
                   },
                   "type": "array"
                 },
@@ -4722,7 +4724,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Repeatable, any-of.",
+              "description": "Exact; repeatable, any-of.",
               "title": "Classifier"
             }
           },
@@ -4979,7 +4981,7 @@
             }
           },
           {
-            "description": "Repeatable, any-of.",
+            "description": "Exact; repeatable, any-of.",
             "in": "query",
             "name": "classifier",
             "required": false,
@@ -4987,7 +4989,9 @@
               "anyOf": [
                 {
                   "items": {
-                    "$ref": "#/components/schemas/ProfileClassifier"
+                    "maxLength": 64,
+                    "pattern": "^[a-z0-9][a-z0-9-]*$",
+                    "type": "string"
                   },
                   "type": "array"
                 },
@@ -4995,7 +4999,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Repeatable, any-of.",
+              "description": "Exact; repeatable, any-of.",
               "title": "Classifier"
             }
           },
@@ -5533,7 +5537,7 @@
             }
           },
           {
-            "description": "Repeatable, any-of.",
+            "description": "Exact; repeatable, any-of.",
             "in": "query",
             "name": "classifier",
             "required": false,
@@ -5541,7 +5545,9 @@
               "anyOf": [
                 {
                   "items": {
-                    "$ref": "#/components/schemas/ProfileClassifier"
+                    "maxLength": 64,
+                    "pattern": "^[a-z0-9][a-z0-9-]*$",
+                    "type": "string"
                   },
                   "type": "array"
                 },
@@ -5549,7 +5555,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Repeatable, any-of.",
+              "description": "Exact; repeatable, any-of.",
               "title": "Classifier"
             }
           },
@@ -6424,8 +6430,11 @@
             "description": "Autoscaling defaults for deployments of this Profile that run a range of instances. A deploy request's own `autoscaling` settings win, field by field; the platform defaults fill what neither sets."
           },
           "classifier": {
-            "$ref": "#/components/schemas/ProfileClassifier",
-            "default": "balanced"
+            "default": "balanced",
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "title": "Classifier",
+            "type": "string"
           },
           "model_name": {
             "title": "Model Name",
@@ -8365,9 +8374,12 @@
             "description": "Autoscaling defaults for deployments of this Profile that run a range of instances. A deploy request's own `autoscaling` settings win, field by field; the platform defaults fill what neither sets."
           },
           "classifier": {
-            "$ref": "#/components/schemas/ProfileClassifier",
             "default": "balanced",
-            "description": "Classification of what this Profile is tuned for."
+            "description": "Lowercase slug naming what this Profile is for, such as `balanced` or `interactive-chat`.",
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "title": "Classifier",
+            "type": "string"
           },
           "dedicated_eligible": {
             "default": false,
@@ -8580,17 +8592,6 @@
         "title": "ProfileAutoscalingSupport",
         "type": "object"
       },
-      "ProfileClassifier": {
-        "description": "IMS-owned classification of what a Profile is tuned for.",
-        "enum": [
-          "balanced",
-          "latency-optimized",
-          "throughput-optimized",
-          "custom"
-        ],
-        "title": "ProfileClassifier",
-        "type": "string"
-      },
       "ProfilePerformance": {
         "description": "Benchmark results for a Profile, as raw totals for each measured setup.",
         "properties": {
@@ -8653,9 +8654,12 @@
             "readOnly": true
           },
           "classifier": {
-            "$ref": "#/components/schemas/ProfileClassifier",
             "default": "balanced",
-            "description": "Classification of what this Profile is tuned for."
+            "description": "Lowercase slug naming what this Profile is for, such as `balanced` or `interactive-chat`.",
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "title": "Classifier",
+            "type": "string"
           },
           "dedicated_eligible": {
             "default": false,
