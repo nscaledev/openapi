@@ -2514,6 +2514,213 @@
         ]
       }
     },
+    "/anthropic/v1/models": {
+      "get": {
+        "operationId": "listAnthropicModels",
+        "tags": [
+          "Models"
+        ],
+        "summary": "List accessible models in Anthropic format",
+        "description": "Lists the same caller-visible models as GET /v1/models, in the Anthropic models-list format. All models are returned in one page: has_more is always false, and limit, before_id and after_id are not supported. Errors use the OpenAI error format. Retrieving a single model in Anthropic format is not supported.",
+        "responses": {
+          "200": {
+            "description": "Successful catalog lookup.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnthropicModelList"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Identifier for this request. Include this response value when contacting support. It may differ from a caller-supplied X-Request-Id.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InferenceError"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Identifier for this request. Include this response value when contacting support. It may differ from a caller-supplied X-Request-Id.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InferenceError"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Identifier for this request. Include this response value when contacting support. It may differ from a caller-supplied X-Request-Id.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Caller is not authorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InferenceError"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Identifier for this request. Include this response value when contacting support. It may differ from a caller-supplied X-Request-Id.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown endpoint or model.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InferenceError"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Identifier for this request. Include this response value when contacting support. It may differ from a caller-supplied X-Request-Id.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rate, concurrency or token budget exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InferenceError"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Identifier for this request. Include this response value when contacting support. It may differ from a caller-supplied X-Request-Id.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds before retrying a per-caller rate-limit rejection. Other 429 responses may omit this header.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InferenceError"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Identifier for this request. Include this response value when contacting support. It may differ from a caller-supplied X-Request-Id.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The request could not be completed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InferenceError"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Identifier for this request. Include this response value when contacting support. It may differ from a caller-supplied X-Request-Id.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InferenceError"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Identifier for this request. Include this response value when contacting support. It may differ from a caller-supplied X-Request-Id.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Request timed out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InferenceError"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Identifier for this request. Include this response value when contacting support. It may differ from a caller-supplied X-Request-Id.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationId"
+          },
+          {
+            "$ref": "#/components/parameters/RequestId"
+          }
+        ]
+      }
+    },
     "/v1/model-cards/{model}": {
       "get": {
         "operationId": "getModelCard",
@@ -3337,6 +3544,67 @@
           "max_tokens"
         ],
         "description": "Supported Messages request fields. Tool results support text only; is_error and non-text results do not affect the response. Only custom function tools are supported; disable_parallel_tool_use does not control parallel tool calls. Cache controls, metadata, top_k, hosted tools, thinking controls and reasoning-history blocks are not supported. Unknown fields may be accepted and ignored."
+      },
+      "AnthropicModelInfo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "const": "model"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "RFC 3339 time the model was released."
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "display_name",
+          "created_at"
+        ]
+      },
+      "AnthropicModelList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnthropicModelInfo"
+            }
+          },
+          "has_more": {
+            "type": "boolean",
+            "const": false
+          },
+          "first_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "ID of the first model in data, or null when data is empty."
+          },
+          "last_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "ID of the last model in data, or null when data is empty."
+          }
+        },
+        "required": [
+          "data",
+          "has_more",
+          "first_id",
+          "last_id"
+        ]
       },
       "AnthropicRedactedThinkingBlock": {
         "type": "object",
