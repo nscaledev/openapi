@@ -1435,6 +1435,12 @@ components:
           description: Optional region SSH certificate authority trusted for cluster
             workers.
           type: string
+        kmsKeyId:
+          description: Optional ID of the customer-managed KMS key that encrypts the
+            cluster's Kubernetes Secrets and etcd snapshots. Disabling or
+            deleting the key makes the cluster's snapshots unrestorable. In
+            preview until customer-managed keys reach general availability.
+          type: string
         clusterNetwork:
           $ref: "#/components/schemas/clusterNetworkV1"
         apiServer:
@@ -1459,6 +1465,15 @@ components:
           description: Optional region SSH certificate authority trusted for cluster
             workers.
           type: string
+        kmsKeyId:
+          description: Optional ID of a customer-managed KMS key that encrypts the
+            cluster's Kubernetes Secrets and etcd snapshots. Disabling or
+            deleting the key makes the cluster's snapshots unrestorable. The key
+            must be Enabled and belong to the cluster's organization, project
+            and region, and the caller must be able to read it. Immutable after
+            creation, including whether it is set. In preview until
+            customer-managed keys reach general availability.
+          type: string
         clusterNetwork:
           $ref: "#/components/schemas/clusterNetworkV1"
         apiServer:
@@ -1482,6 +1497,13 @@ components:
         sshCertificateAuthorityId:
           description: Optional region SSH certificate authority trusted for cluster
             workers. Immutable after creation, including whether it is set.
+          type: string
+        kmsKeyId:
+          description: Optional ID of the customer-managed KMS key that encrypts the
+            cluster's Kubernetes Secrets and etcd snapshots. Disabling or
+            deleting the key makes the cluster's snapshots unrestorable.
+            Immutable after creation, including whether it is set. In preview
+            until customer-managed keys reach general availability.
           type: string
         clusterNetwork:
           $ref: "#/components/schemas/clusterNetworkV1"
