@@ -6338,7 +6338,7 @@
         "type": "object"
       },
       "ConsumedResource": {
-        "description": "Desired allocation range and observed actual amount for one compute resource type.\n\nPrivate BYOM inventory leaves `observed` absent until Envir has measured it.",
+        "description": "Desired allocation range and observed actual amount for one compute resource type.",
         "properties": {
           "desired": {
             "anyOf": [
@@ -6359,6 +6359,7 @@
                 "type": "null"
               }
             ],
+            "description": "Amount the deployment holds now, as Envir measured: for GPUs, those requested by its replica Pods placed on a node and not finished, ready or not. Absent when unknown, older than three minutes or future-dated.",
             "title": "Observed"
           },
           "observed_at": {
@@ -6371,7 +6372,7 @@
                 "type": "null"
               }
             ],
-            "description": "Time Envir successfully collected this observation; retained values keep their original time.",
+            "description": "Time Envir successfully collected this observation; a stale value keeps its original time.",
             "title": "Observed At"
           }
         },

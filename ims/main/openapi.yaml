@@ -3975,13 +3975,8 @@ components:
       title: ChartSeries
       type: object
     ConsumedResource:
-      description: >-
-        Desired allocation range and observed actual amount for one compute
+      description: Desired allocation range and observed actual amount for one compute
         resource type.
-
-
-        Private BYOM inventory leaves `observed` absent until Envir has measured
-        it.
       properties:
         desired:
           anyOf:
@@ -3991,14 +3986,18 @@ components:
           anyOf:
             - type: string
             - type: "null"
+          description: "Amount the deployment holds now, as Envir measured: for GPUs,
+            those requested by its replica Pods placed on a node and not
+            finished, ready or not. Absent when unknown, older than three
+            minutes or future-dated."
           title: Observed
         observed_at:
           anyOf:
             - format: date-time
               type: string
             - type: "null"
-          description: Time Envir successfully collected this observation; retained values
-            keep their original time.
+          description: Time Envir successfully collected this observation; a stale value
+            keeps its original time.
           title: Observed At
       title: ConsumedResource
       type: object
