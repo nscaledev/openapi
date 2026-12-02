@@ -1959,7 +1959,7 @@
     },
     "/api/v1/model-inventory/private": {
       "get": {
-        "description": "List private BYOM Hosted Models within the caller's scope, including deployments that are not serving, with filter, fuzzy search, sort and facets. Successful inactive records are omitted. Answered from a snapshot loaded with the caller's bearer.",
+        "description": "List private BYOM Hosted Models within the caller's scope, including deployments that are not serving, with filter, fuzzy search, sort and facets. Successful inactive records are omitted. Answered from an Envir read made for this request with the caller's bearer.",
         "operationId": "list_private_model_inventory_api_v1_model_inventory_private_get",
         "parameters": [
           {
