@@ -1,0 +1,1577 @@
+openapi: 3.0.3
+info:
+  title: nscale KMS API
+  description: The nscale KMS API manages key vaults, customer-managed keys and
+    their lifecycle. Cryptographic operations are not part of this API.
+  version: 0.1.0
+tags:
+  - name: Vaults
+    description: Regional key containers owned by a project.
+  - name: Keys
+    description: Customer keys and their lifecycle.
+  - name: Key Versions
+    description: Read-only key versions.
+paths:
+  /api/v2/vaults:
+    description: Manages project-owned key vaults.
+    get:
+      operationId: listVaults
+      description: List the vaults the caller can read, narrowed by the optional filters.
+      summary: List vaults
+      tags:
+        - Vaults
+      security:
+        - oauth2Authentication: []
+      parameters:
+        - $ref: "#/components/parameters/tagSelectorParameter"
+        - $ref: "#/components/parameters/organizationIDQueryParameter"
+        - $ref: "#/components/parameters/projectIDQueryParameter"
+        - $ref: "#/components/parameters/regionIDQueryParameter"
+      responses:
+        "200":
+          $ref: "#/components/responses/vaultsV2Response"
+        "400":
+          $ref: "#/components/responses/badRequestResponse"
+        "401":
+          $ref: "#/components/responses/unauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/forbiddenResponse"
+        "500":
+          $ref: "#/components/responses/internalServerErrorResponse"
+    post:
+      operationId: createVault
+      description: "Create a vault in a region for a project. Each vault uses one unit
+        of the project's kmsvaults quota; a project at its quota is refused with
+        403. A region where KMS is not available is refused with 422 and reason
+        not_available. The vault is created asynchronously:
+        metadata.provisioningStatus reads pending until the vault is ready, then
+        provisioned. Create is not idempotent, and retrying after a lost
+        response creates a second vault. Set a tag with a unique value on each
+        request, and after a lost response list vaults and match on that tag
+        before retrying."
+      summary: Create vault
+      tags:
+        - Vaults
+      security:
+        - oauth2Authentication: []
+      requestBody:
+        $ref: "#/components/requestBodies/vaultV2CreateRequest"
+      responses:
+        "202":
+          $ref: "#/components/responses/vaultV2CreateAccepted"
+        "400":
+          $ref: "#/components/responses/badRequestResponse"
+        "401":
+          $ref: "#/components/responses/unauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/forbiddenResponse"
+        "409":
+          $ref: "#/components/responses/conflictResponse"
+        "413":
+          $ref: "#/components/responses/requestEntityTooLargeResponse"
+        "422":
+          $ref: "#/components/responses/kmsUnprocessableResponse"
+        "500":
+          $ref: "#/components/responses/internalServerErrorResponse"
+  /api/v2/vaults/{vaultID}:
+    description: Manages one vault.
+    parameters:
+      - $ref: "#/components/parameters/vaultIDParameter"
+    get:
+      operationId: getVault
+      description: Get a vault. A vault being deleted reads deprovisioning until its
+        deletion completes.
+      summary: Get vault
+      tags:
+        - Vaults
+      security:
+        - oauth2Authentication: []
+      responses:
+        "200":
+          $ref: "#/components/responses/vaultV2Response"
+        "400":
+          $ref: "#/components/responses/badRequestResponse"
+        "401":
+          $ref: "#/components/responses/unauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/forbiddenResponse"
+        "404":
+          $ref: "#/components/responses/notFoundResponse"
+        "500":
+          $ref: "#/components/responses/internalServerErrorResponse"
+    put:
+      operationId: updateVault
+      description: Replace a vault's name, description and tags. The region and
+        project cannot change. A vault being deleted is refused with 409.
+      summary: Update vault
+      tags:
+        - Vaults
+      security:
+        - oauth2Authentication: []
+      requestBody:
+        $ref: "#/components/requestBodies/vaultV2UpdateRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/vaultV2Response"
+        "400":
+          $ref: "#/components/responses/badRequestResponse"
+        "401":
+          $ref: "#/components/responses/unauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/forbiddenResponse"
+        "404":
+          $ref: "#/components/responses/notFoundResponse"
+        "409":
+          $ref: "#/components/responses/conflictResponse"
+        "413":
+          $ref: "#/components/responses/requestEntityTooLargeResponse"
+        "500":
+          $ref: "#/components/responses/internalServerErrorResponse"
+    delete:
+      operationId: deleteVault
+      description: Delete a vault. Every key in the vault must be deleted first, with
+        scheduleKeyDeletion and its waiting period; otherwise the call is
+        refused with 409 and the error description says how many keys remain.
+        The vault then reads deprovisioning until its deletion completes, keeps
+        its kmsvaults quota unit until then, and afterwards returns 404. Vault
+        IDs are never reused. Repeating the call on a vault being deleted
+        returns 202.
+      summary: Delete vault
+      tags:
+        - Vaults
+      security:
+        - oauth2Authentication: []
+      responses:
+        "202":
+          $ref: "#/components/responses/acceptedResponse"
+        "400":
+          $ref: "#/components/responses/badRequestResponse"
+        "401":
+          $ref: "#/components/responses/unauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/forbiddenResponse"
+        "404":
+          $ref: "#/components/responses/notFoundResponse"
+        "409":
+          $ref: "#/components/responses/conflictResponse"
+        "500":
+          $ref: "#/components/responses/internalServerErrorResponse"
+  /api/v2/keys:
+    description: Manages customer keys.
+    get:
+      operationId: listKeys
+      description: List the keys the caller can read, narrowed by the optional filters.
+      summary: List keys
+      tags:
+        - Keys
+      security:
+        - oauth2Authentication: []
+      parameters:
+        - $ref: "#/components/parameters/tagSelectorParameter"
+        - $ref: "#/components/parameters/organizationIDQueryParameter"
+        - $ref: "#/components/parameters/projectIDQueryParameter"
+        - $ref: "#/components/parameters/regionIDQueryParameter"
+        - $ref: "#/components/parameters/vaultIDQueryParameter"
+      responses:
+        "200":
+          $ref: "#/components/responses/keysV2Response"
+        "400":
+          $ref: "#/components/responses/badRequestResponse"
+        "401":
+          $ref: "#/components/responses/unauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/forbiddenResponse"
+        "500":
+          $ref: "#/components/responses/internalServerErrorResponse"
+    post:
+      operationId: createKey
+      description: "Create a key in a vault. The key takes its organisation, project
+        and region from the vault. Each key uses one unit of the project's
+        kmskeys quota; a project at its quota is refused with 403. The key is
+        created asynchronously: status.state reads creating until its first
+        version is ready, then enabled. A vault the caller cannot read returns
+        404, and a vault being deleted is refused with 409. Create is not
+        idempotent, and retrying after a lost response creates a second key. Set
+        a tag with a unique value on each request, and after a lost response
+        list keys and match on that tag before retrying."
+      summary: Create key
+      tags:
+        - Keys
+      security:
+        - oauth2Authentication: []
+      requestBody:
+        $ref: "#/components/requestBodies/keyV2CreateRequest"
+      responses:
+        "202":
+          $ref: "#/components/responses/keyV2CreateAccepted"
+        "400":
+          $ref: "#/components/responses/badRequestResponse"
+        "401":
+          $ref: "#/components/responses/unauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/forbiddenResponse"
+        "404":
+          $ref: "#/components/responses/notFoundResponse"
+        "409":
+          $ref: "#/components/responses/conflictResponse"
+        "413":
+          $ref: "#/components/responses/requestEntityTooLargeResponse"
+        "422":
+          $ref: "#/components/responses/kmsUnprocessableResponse"
+        "500":
+          $ref: "#/components/responses/internalServerErrorResponse"
+        "503":
+          $ref: "#/components/responses/serviceUnavailableResponse"
+  /api/v2/keys/{keyID}:
+    description: Manages one key. A key is deleted only through scheduleKeyDeletion.
+    parameters:
+      - $ref: "#/components/parameters/keyIDParameter"
+    get:
+      operationId: getKey
+      description: Get a key with its state, rotation, deletion schedule and
+        destruction status.
+      summary: Get key
+      tags:
+        - Keys
+      security:
+        - oauth2Authentication: []
+      responses:
+        "200":
+          $ref: "#/components/responses/keyV2Response"
+        "400":
+          $ref: "#/components/responses/badRequestResponse"
+        "401":
+          $ref: "#/components/responses/unauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/forbiddenResponse"
+        "404":
+          $ref: "#/components/responses/notFoundResponse"
+        "500":
+          $ref: "#/components/responses/internalServerErrorResponse"
+    put:
+      operationId: updateKey
+      description: Replace a key's name, description, tags and rotation period.
+        Algorithm, protection mode, vault and state cannot change here; the key
+        actions change state. The request replaces every writable field, so an
+        omitted rotation resets the period to the default of 90 days, and an
+        omitted description or tags clears them. A deleted key is refused with
+        409.
+      summary: Update key
+      tags:
+        - Keys
+      security:
+        - oauth2Authentication: []
+      requestBody:
+        $ref: "#/components/requestBodies/keyV2UpdateRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/keyV2Response"
+        "400":
+          $ref: "#/components/responses/badRequestResponse"
+        "401":
+          $ref: "#/components/responses/unauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/forbiddenResponse"
+        "404":
+          $ref: "#/components/responses/notFoundResponse"
+        "409":
+          $ref: "#/components/responses/conflictResponse"
+        "413":
+          $ref: "#/components/responses/requestEntityTooLargeResponse"
+        "500":
+          $ref: "#/components/responses/internalServerErrorResponse"
+  /api/v2/keys/{keyID}/versions:
+    description: Lists a key's versions.
+    parameters:
+      - $ref: "#/components/parameters/keyIDParameter"
+    get:
+      operationId: listKeyVersions
+      description: List a key's versions, oldest first. Versions are read-only.
+      summary: List key versions
+      tags:
+        - Key Versions
+      security:
+        - oauth2Authentication: []
+      responses:
+        "200":
+          $ref: "#/components/responses/keyVersionsV2Response"
+        "400":
+          $ref: "#/components/responses/badRequestResponse"
+        "401":
+          $ref: "#/components/responses/unauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/forbiddenResponse"
+        "404":
+          $ref: "#/components/responses/notFoundResponse"
+        "500":
+          $ref: "#/components/responses/internalServerErrorResponse"
+  /api/v2/keys/{keyID}/rotate:
+    description: Rotates a key.
+    parameters:
+      - $ref: "#/components/parameters/keyIDParameter"
+    post:
+      operationId: rotateKey
+      description: Create a new version of an enabled key, which becomes the current
+        version for new encryption. Rotation is asynchronous;
+        status.pendingRotations counts rotations not yet complete, and a
+        rotation still pending when the key is disabled is discarded. A key that
+        is not enabled is refused with 409. A key allows 25 manual rotations in
+        its lifetime and holds at most 250 versions; past either limit the call
+        is refused with 422 and reason rotation_cap_exceeded. A call within 30
+        seconds of the previous rotateKey call is refused with 422 and reason
+        rotation_retry_window, so a retried call never rotates twice; re-read
+        the key to see whether the earlier call rotated it.
+      summary: Rotate key
+      tags:
+        - Keys
+      security:
+        - oauth2Authentication: []
+      requestBody:
+        $ref: "#/components/requestBodies/keyV2RotateRequest"
+      responses:
+        "202":
+          $ref: "#/components/responses/keyV2Accepted"
+        "400":
+          $ref: "#/components/responses/badRequestResponse"
+        "401":
+          $ref: "#/components/responses/unauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/forbiddenResponse"
+        "404":
+          $ref: "#/components/responses/notFoundResponse"
+        "409":
+          $ref: "#/components/responses/conflictResponse"
+        "413":
+          $ref: "#/components/responses/requestEntityTooLargeResponse"
+        "422":
+          $ref: "#/components/responses/kmsUnprocessableResponse"
+        "500":
+          $ref: "#/components/responses/internalServerErrorResponse"
+        "503":
+          $ref: "#/components/responses/serviceUnavailableResponse"
+  /api/v2/keys/{keyID}/enable:
+    description: Enables a key.
+    parameters:
+      - $ref: "#/components/parameters/keyIDParameter"
+    post:
+      operationId: enableKey
+      description: Enable a key so it can be used for cryptographic operations. The
+        call is checked against spec.desiredState, the state most recently
+        requested. A disabled key is enabled asynchronously; a key whose first
+        version is not yet ready stays creating until it is. If the key's
+        requested state is already enabled, the call returns 202 with no change.
+        A key pending deletion or deleted is refused with 409; cancel the
+        deletion first.
+      summary: Enable key
+      tags:
+        - Keys
+      security:
+        - oauth2Authentication: []
+      responses:
+        "202":
+          $ref: "#/components/responses/keyV2Accepted"
+        "400":
+          $ref: "#/components/responses/badRequestResponse"
+        "401":
+          $ref: "#/components/responses/unauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/forbiddenResponse"
+        "404":
+          $ref: "#/components/responses/notFoundResponse"
+        "409":
+          $ref: "#/components/responses/conflictResponse"
+        "500":
+          $ref: "#/components/responses/internalServerErrorResponse"
+        "503":
+          $ref: "#/components/responses/serviceUnavailableResponse"
+  /api/v2/keys/{keyID}/disable:
+    description: Disables a key.
+    parameters:
+      - $ref: "#/components/parameters/keyIDParameter"
+    post:
+      operationId: disableKey
+      description: Disable a key so it can no longer be used for cryptographic
+        operations. The call is checked against spec.desiredState, the state
+        most recently requested. The change is asynchronous and
+        metadata.provisioningStatus reads provisioning while it is in progress.
+        Once the change is applied in the key's region, status.effectiveBy gives
+        the time by which the disable normally has fully taken effect. If the
+        key's requested state is already disabled, the call returns 202 with no
+        change. A key pending deletion or deleted is refused with 409.
+      summary: Disable key
+      tags:
+        - Keys
+      security:
+        - oauth2Authentication: []
+      responses:
+        "202":
+          $ref: "#/components/responses/keyV2Accepted"
+        "400":
+          $ref: "#/components/responses/badRequestResponse"
+        "401":
+          $ref: "#/components/responses/unauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/forbiddenResponse"
+        "404":
+          $ref: "#/components/responses/notFoundResponse"
+        "409":
+          $ref: "#/components/responses/conflictResponse"
+        "500":
+          $ref: "#/components/responses/internalServerErrorResponse"
+        "503":
+          $ref: "#/components/responses/serviceUnavailableResponse"
+  /api/v2/keys/{keyID}/scheduledeletion:
+    description: Schedules a key's deletion.
+    parameters:
+      - $ref: "#/components/parameters/keyIDParameter"
+    post:
+      operationId: scheduleKeyDeletion
+      description: Schedule a key's deletion after a waiting period of 7 to 30 days.
+        The key moves to pendingDeletion and can no longer be used for
+        cryptographic operations; once the change is applied in the key's
+        region, status.effectiveBy gives the time by which this normally has
+        fully taken effect. Until status.deletion.cancelDeadline,
+        cancelKeyDeletion cancels the deletion. After the waiting period the key
+        is deleted, unless a consumer still references it; then it stays
+        pendingDeletion, and cancellable, until its references are removed.
+        Deletion is irreversible. Every consumer that references the key loses
+        access, and data encrypted under the key, including NKS cluster etcd
+        snapshots taken under the key, becomes unrecoverable. The request must
+        set acknowledgeLossOfAccess to true; otherwise it is refused with 422
+        and reason deletion_not_acknowledged, and the error description lists
+        the key's references. A key already pending deletion or deleted is
+        refused with 409. A key cannot be deleted without a waiting period.
+      summary: Schedule key deletion
+      tags:
+        - Keys
+      security:
+        - oauth2Authentication: []
+      requestBody:
+        $ref: "#/components/requestBodies/keyV2ScheduleDeletionRequest"
+      responses:
+        "202":
+          $ref: "#/components/responses/keyV2Accepted"
+        "400":
+          $ref: "#/components/responses/badRequestResponse"
+        "401":
+          $ref: "#/components/responses/unauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/forbiddenResponse"
+        "404":
+          $ref: "#/components/responses/notFoundResponse"
+        "409":
+          $ref: "#/components/responses/conflictResponse"
+        "413":
+          $ref: "#/components/responses/requestEntityTooLargeResponse"
+        "422":
+          $ref: "#/components/responses/kmsUnprocessableResponse"
+        "500":
+          $ref: "#/components/responses/internalServerErrorResponse"
+        "503":
+          $ref: "#/components/responses/serviceUnavailableResponse"
+  /api/v2/keys/{keyID}/canceldeletion:
+    description: Cancels a key's scheduled deletion.
+    parameters:
+      - $ref: "#/components/parameters/keyIDParameter"
+    post:
+      operationId: cancelKeyDeletion
+      description: Cancel a key's scheduled deletion. The key returns to disabled,
+        through creating if its first version is not yet ready, and enableKey
+        makes it usable again. A key not pending deletion, or already deleted,
+        is refused with 409.
+      summary: Cancel key deletion
+      tags:
+        - Keys
+      security:
+        - oauth2Authentication: []
+      responses:
+        "202":
+          $ref: "#/components/responses/keyV2Accepted"
+        "400":
+          $ref: "#/components/responses/badRequestResponse"
+        "401":
+          $ref: "#/components/responses/unauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/forbiddenResponse"
+        "404":
+          $ref: "#/components/responses/notFoundResponse"
+        "409":
+          $ref: "#/components/responses/conflictResponse"
+        "500":
+          $ref: "#/components/responses/internalServerErrorResponse"
+        "503":
+          $ref: "#/components/responses/serviceUnavailableResponse"
+components:
+  parameters:
+    vaultIDParameter:
+      name: vaultID
+      in: path
+      description: Vault ID.
+      required: true
+      schema:
+        $ref: "#/components/schemas/resourceIDV2"
+    keyIDParameter:
+      name: keyID
+      in: path
+      description: Key ID.
+      required: true
+      schema:
+        $ref: "#/components/schemas/resourceIDV2"
+    organizationIDQueryParameter:
+      name: organizationID
+      in: query
+      description: Allows resources to be filtered by organization.
+      schema:
+        type: array
+        items:
+          type: string
+    projectIDQueryParameter:
+      name: projectID
+      in: query
+      description: Allows resources to be filtered by project.
+      schema:
+        type: array
+        items:
+          type: string
+    regionIDQueryParameter:
+      name: regionID
+      in: query
+      description: Allows resources to be filtered by region.
+      schema:
+        type: array
+        items:
+          type: string
+    vaultIDQueryParameter:
+      name: vaultID
+      in: query
+      description: Allows keys to be filtered by vault.
+      schema:
+        type: array
+        items:
+          $ref: "#/components/schemas/resourceIDV2"
+    tagSelectorParameter:
+      name: tag
+      in: query
+      description: |-
+        A set of tags to match against resources in the form "name=value",
+        thus when encoded you get "?tag=foo%3Dcat&tag=bar%3Ddog".
+      schema:
+        type: array
+        items:
+          type: string
+  headers:
+    locationHeader:
+      description: Canonical URI of the newly created resource.
+      schema:
+        type: string
+        format: uri-reference
+    retryAfterHeader:
+      description: Seconds after which the caller may retry.
+      schema:
+        type: integer
+        minimum: 1
+  requestBodies:
+    vaultV2CreateRequest:
+      description: Vault creation request.
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/vaultV2Create"
+          example:
+            metadata:
+              name: payments
+              description: Keys for the payments clusters
+            spec:
+              organizationId: 9a8c6370-4065-4d4a-9da0-7678df40cd9d
+              projectId: e36c058a-8eba-4f5b-91f4-f6ffb983795c
+              regionId: uk-lon-1
+    vaultV2UpdateRequest:
+      description: Vault update request.
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/vaultV2Update"
+    keyV2CreateRequest:
+      description: Key creation request.
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/keyV2Create"
+          example:
+            metadata:
+              name: payments-etcd
+            spec:
+              vaultId: 3f0d1e9c-5c1a-4a43-9d6e-1b2f0c7e8a11
+              algorithm: aes256Gcm
+              protectionMode: software
+              rotation:
+                periodDays: 90
+    keyV2UpdateRequest:
+      description: Key update request.
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/keyV2Update"
+    keyV2RotateRequest:
+      description: Key rotation request. The body is optional; an omitted body
+        requests a generated version.
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/keyV2Rotate"
+    keyV2ScheduleDeletionRequest:
+      description: Key deletion schedule request.
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/keyV2ScheduleDeletion"
+          example:
+            windowDays: 30
+            acknowledgeLossOfAccess: true
+  responses:
+    vaultsV2Response:
+      description: A list of vaults.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/vaultsV2Read"
+    vaultV2Response:
+      description: A vault.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/vaultV2Read"
+    vaultV2CreateAccepted:
+      description: The new vault, with metadata.provisioningStatus pending.
+      headers:
+        Location:
+          $ref: "#/components/headers/locationHeader"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/vaultV2Read"
+    keysV2Response:
+      description: A list of keys.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/keysV2Read"
+    keyV2Response:
+      description: A key.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/keyV2Read"
+          example:
+            metadata:
+              id: 5b6c2d1e-8f3a-4b7c-9d0e-1a2b3c4d5e6f
+              name: payments-etcd
+              organizationId: 9a8c6370-4065-4d4a-9da0-7678df40cd9d
+              projectId: e36c058a-8eba-4f5b-91f4-f6ffb983795c
+              creationTime: 2026-10-22T10:00:00Z
+              provisioningStatus: provisioned
+              provisioningStatusDetail:
+                reason: Provisioned
+                message: the latest change is applied
+              healthStatus: healthy
+            spec:
+              vaultId: 3f0d1e9c-5c1a-4a43-9d6e-1b2f0c7e8a11
+              algorithm: aes256Gcm
+              protectionMode: software
+              desiredState: disabled
+              rotation:
+                periodDays: 90
+            status:
+              state: disabled
+              regionId: uk-lon-1
+              currentVersion: 2
+              manualRotations:
+                used: 1
+                limit: 25
+              pendingRotations: 0
+              effectiveBy: 2026-10-22T11:04:14Z
+    keyV2CreateAccepted:
+      description: The new key, in state creating with metadata.provisioningStatus pending.
+      headers:
+        Location:
+          $ref: "#/components/headers/locationHeader"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/keyV2Read"
+    keyV2Accepted:
+      description: The key action is accepted and applied asynchronously. The body is
+        the key with its new requested state, and metadata.provisioningStatus
+        reads provisioning until the change is applied.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/keyV2Read"
+    keyVersionsV2Response:
+      description: A key's versions.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/keyVersionsV2Read"
+    acceptedResponse:
+      description: |-
+        The request has been accepted and will be fulfilled asynchronously.
+        You may poll the resource and monitor its provisioning and health status
+        to await completion of the operation.
+    requestEntityTooLargeResponse:
+      description: The request body exceeds the maximum accepted size.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/error"
+          example:
+            error: request_entity_too_large
+            error_description: request body exceeds the maximum allowed size
+            trace_id: 57bc14d9bd461f0b5a72db830149b67a
+    kmsUnprocessableResponse:
+      description: The request is well formed but cannot be carried out. The reason
+        field gives the cause; see kmsRefusalReasonV2.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/kmsErrorV2"
+          examples:
+            notAvailable:
+              summary: A region without KMS
+              value:
+                error: unprocessable_content
+                error_description: KMS is not available in region "uk-lon-1"
+                reason: not_available
+                trace_id: 57bc14d9bd461f0b5a72db830149b67a
+            deletionNotAcknowledged:
+              summary: Deletion without acknowledging the loss of access
+              value:
+                error: unprocessable_content
+                error_description: "set acknowledgeLossOfAccess: once the key is deleted every
+                  consumer that references it loses access and data encrypted
+                  under it, including NKS cluster etcd snapshots taken under the
+                  key, becomes unrecoverable; the key's references:
+                  clusters.nks.nscale.com/7c1e2f3a-4b5c-4d6e-8f70-81a2b3c4d5e6"
+                reason: deletion_not_acknowledged
+                trace_id: 57bc14d9bd461f0b5a72db830149b67a
+    serviceUnavailableResponse:
+      description: The key's region is temporarily not accepting changes to its keys.
+        Nothing was changed; retry after the time given.
+      headers:
+        Retry-After:
+          $ref: "#/components/headers/retryAfterHeader"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/kmsErrorV2"
+          example:
+            error: service_unavailable
+            error_description: the key's region is not accepting changes at the moment;
+              retry after the time given
+            reason: temporarily_unavailable
+            retryAfter: 2026-10-22T11:00:30Z
+            trace_id: 57bc14d9bd461f0b5a72db830149b67a
+    badRequestResponse:
+      description: |-
+        Request body failed schema validation, or the request does not contain
+        all the required fields.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/error"
+          example:
+            error: invalid_request
+            error_description: request body invalid
+            trace_id: 57bc14d9bd461f0b5a72db830149b67a
+    unauthorizedResponse:
+      description: Authentication failed or the access token has expired.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/error"
+          example:
+            error: access_denied
+            error_description: authentication failed
+            trace_id: 57bc14d9bd461f0b5a72db830149b67a
+    forbiddenResponse:
+      description: >-
+        Request was denied by authorization, this may be caused by the
+        authorization
+
+        token not having the required scope for an API, or the user doesn't have
+        the
+
+        necessary privileges on the provider platform.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/error"
+          example:
+            error: forbidden
+            error_description: user credentials do not have the required privileges
+            trace_id: 57bc14d9bd461f0b5a72db830149b67a
+    internalServerErrorResponse:
+      description: >-
+        An unexpected or unhandled error occurred. This may be a transient error
+        and
+
+        may succeed on a retry.  If this isn't the case, please report it as an
+        issue.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/error"
+          example:
+            error: server_error
+            error_description: failed to token claim
+            trace_id: 57bc14d9bd461f0b5a72db830149b67a
+    conflictResponse:
+      description: Resource conflicts with another, usually this means they have the
+        same name.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/error"
+          example:
+            error: conflict
+            error_description: a resource with the same name already exists
+            trace_id: 57bc14d9bd461f0b5a72db830149b67a
+    notFoundResponse:
+      description: Unable to find a resource.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/error"
+          example:
+            error: not_found
+            error_description: the requested resource does not exist
+            trace_id: 57bc14d9bd461f0b5a72db830149b67a
+  securitySchemes:
+    oauth2Authentication:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: /oauth2/v2/authorization
+          tokenUrl: /oauth2/v2/token
+          scopes: {}
+  schemas:
+    resourceIDV2:
+      description: A resource ID, a UUIDv4 that is never reused.
+      type: string
+      format: uuid
+    keyStateV2:
+      description: A key's current lifecycle state.
+      type: string
+      enum:
+        - creating
+        - enabled
+        - disabled
+        - pendingDeletion
+        - deleted
+    keyDesiredStateV2:
+      description: The lifecycle state most recently requested for the key. Key
+        actions are checked against it, and status.state follows it.
+      type: string
+      enum:
+        - enabled
+        - disabled
+        - pendingDeletion
+    protectionModeV2:
+      description: Where a key's material is protected.
+      type: string
+      enum:
+        - software
+    algorithmV2:
+      description: A key's algorithm.
+      type: string
+      enum:
+        - aes256Gcm
+    versionOriginV2:
+      description: Where a key version's material comes from.
+      type: string
+      enum:
+        - generated
+    keyVersionPhaseV2:
+      description: A key version's state. pending means the version is not yet ready.
+        created means it is ready. lost means its material is no longer
+        available; it is never recreated, and data encrypted under it cannot be
+        decrypted.
+      type: string
+      enum:
+        - pending
+        - created
+        - lost
+    heldReasonV2:
+      description: Why a key's material is not yet destroyed. window means the
+        deletion's waiting period has not yet passed. keyInUse means consumers
+        still reference a pendingDeletion key past its waiting period; it stays
+        cancellable until its references are removed. processing means nscale is
+        completing the destruction. A deleted key cannot be used while its
+        destruction is pending.
+      type: string
+      enum:
+        - window
+        - keyInUse
+        - processing
+    kmsRefusalReasonV2:
+      description: >-
+        Why KMS refused the request.
+
+        not_available: KMS is not available in the region, or the request asks
+        for a capability KMS does not offer.
+
+        deletion_not_acknowledged: the deletion request does not set
+        acknowledgeLossOfAccess; the error description lists the key's
+        references.
+
+        reference_cap_exceeded: the key already has 1000 references.
+
+        rotation_cap_exceeded: the key has used its 25 manual rotations, or
+        holds 250 versions including rotations in progress.
+
+        rotation_retry_window: the previous rotateKey call was less than 30
+        seconds ago; nothing was changed, and an earlier call may already have
+        rotated the key.
+
+        temporarily_unavailable: the key's region is temporarily not accepting
+        changes to its keys; nothing was changed, and a retry after the time
+        given can succeed.
+      type: string
+      enum:
+        - not_available
+        - deletion_not_acknowledged
+        - rotation_cap_exceeded
+        - rotation_retry_window
+        - reference_cap_exceeded
+        - temporarily_unavailable
+    kmsErrorV2:
+      description: "A KMS refusal: the standard error fields and a machine-readable reason."
+      type: object
+      required:
+        - error
+        - error_description
+        - reason
+      properties:
+        error:
+          description: The UNI error code.
+          type: string
+          enum:
+            - unprocessable_content
+            - service_unavailable
+        error_description:
+          description: A customer-safe description of the refusal.
+          type: string
+        trace_id:
+          description: Unique trace identifier for the request.
+          type: string
+        reason:
+          $ref: "#/components/schemas/kmsRefusalReasonV2"
+        retryAfter:
+          description: For temporarily_unavailable, the time after which a retry can
+            succeed.
+          type: string
+          format: date-time
+    vaultV2CreateSpec:
+      description: A vault's creation specification.
+      type: object
+      additionalProperties: false
+      required:
+        - organizationId
+        - projectId
+        - regionId
+      properties:
+        organizationId:
+          description: The organisation that owns the vault. Immutable.
+          type: string
+        projectId:
+          description: The project that owns the vault. Immutable.
+          type: string
+        regionId:
+          description: The region the vault and its keys are in. Immutable.
+          type: string
+    vaultV2Create:
+      description: A vault creation request.
+      type: object
+      additionalProperties: false
+      required:
+        - metadata
+        - spec
+      properties:
+        metadata:
+          $ref: "#/components/schemas/resourceMetadata"
+        spec:
+          $ref: "#/components/schemas/vaultV2CreateSpec"
+    vaultV2Update:
+      description: A vault update request. Only metadata is writable.
+      type: object
+      additionalProperties: false
+      required:
+        - metadata
+      properties:
+        metadata:
+          $ref: "#/components/schemas/resourceMetadata"
+    vaultV2Spec:
+      description: A vault's specification, the customer's intent.
+      type: object
+      required:
+        - regionId
+      properties:
+        regionId:
+          description: The region the vault and its keys are in.
+          type: string
+    vaultV2Status:
+      description: A vault's status beyond its metadata. A vault being deleted reads
+        deprovisioning.
+      type: object
+      properties:
+        removedAt:
+          description: When the vault's deletion completed. Absent until then, and while
+            it is absent the vault keeps its kmsvaults quota unit.
+          type: string
+          format: date-time
+    vaultV2Read:
+      description: A vault.
+      type: object
+      required:
+        - metadata
+        - spec
+        - status
+      properties:
+        metadata:
+          $ref: "#/components/schemas/projectScopedResourceReadMetadata"
+        spec:
+          $ref: "#/components/schemas/vaultV2Spec"
+        status:
+          $ref: "#/components/schemas/vaultV2Status"
+    vaultsV2Read:
+      description: A list of vaults.
+      type: array
+      items:
+        $ref: "#/components/schemas/vaultV2Read"
+    keyRotationV2:
+      description: A key's automatic rotation schedule. Automatic rotations do not
+        count towards the manual rotation limit.
+      type: object
+      properties:
+        periodDays:
+          description: Days between automatic rotations. The key is rotated once its
+            newest version is older than this.
+          type: integer
+          minimum: 30
+          maximum: 3650
+          default: 90
+    keyRotationV2Write:
+      description: A key's automatic rotation schedule. Automatic rotations do not
+        count towards the manual rotation limit.
+      type: object
+      additionalProperties: false
+      properties:
+        periodDays:
+          description: Days between automatic rotations. The key is rotated once its
+            newest version is older than this.
+          type: integer
+          minimum: 30
+          maximum: 3650
+          default: 90
+    keyV2CreateSpec:
+      description: A key's creation specification.
+      type: object
+      additionalProperties: false
+      required:
+        - vaultId
+      properties:
+        vaultId:
+          $ref: "#/components/schemas/resourceIDV2"
+        algorithm:
+          $ref: "#/components/schemas/algorithmV2"
+        protectionMode:
+          $ref: "#/components/schemas/protectionModeV2"
+        origin:
+          $ref: "#/components/schemas/versionOriginV2"
+        rotation:
+          $ref: "#/components/schemas/keyRotationV2Write"
+    keyV2Create:
+      description: A key creation request. algorithm defaults to aes256Gcm,
+        protectionMode to software and origin to generated.
+      type: object
+      additionalProperties: false
+      required:
+        - metadata
+        - spec
+      properties:
+        metadata:
+          $ref: "#/components/schemas/resourceMetadata"
+        spec:
+          $ref: "#/components/schemas/keyV2CreateSpec"
+    keyV2UpdateSpec:
+      description: A key's writable specification.
+      type: object
+      additionalProperties: false
+      properties:
+        rotation:
+          $ref: "#/components/schemas/keyRotationV2Write"
+    keyV2Update:
+      description: A key update request. It replaces the key's writable state, so an
+        omitted rotation sets the period to its default, 90 days.
+      type: object
+      additionalProperties: false
+      required:
+        - metadata
+        - spec
+      properties:
+        metadata:
+          $ref: "#/components/schemas/resourceMetadata"
+        spec:
+          $ref: "#/components/schemas/keyV2UpdateSpec"
+    keyV2Rotate:
+      description: A key rotation request.
+      type: object
+      additionalProperties: false
+      properties:
+        origin:
+          $ref: "#/components/schemas/versionOriginV2"
+    keyV2ScheduleDeletion:
+      description: A key deletion schedule request.
+      type: object
+      additionalProperties: false
+      required:
+        - windowDays
+      properties:
+        windowDays:
+          description: The waiting period in days before the key is deleted. The deletion
+            can be cancelled until it ends.
+          type: integer
+          minimum: 7
+          maximum: 30
+        acknowledgeLossOfAccess:
+          description: Must be true. Confirms that once the key is deleted, every consumer
+            that references it loses access and data encrypted under it,
+            including NKS cluster etcd snapshots taken under the key, becomes
+            unrecoverable. It is required on every deletion, because KMS cannot
+            list all data encrypted under a key.
+          type: boolean
+    keyDeletionV2:
+      description: A key's deletion schedule. Present while the key is pendingDeletion
+        or deleted.
+      type: object
+      required:
+        - windowDays
+        - scheduledAt
+        - cancelDeadline
+      properties:
+        windowDays:
+          description: The waiting period in days, at least the one requested.
+          type: integer
+        scheduledAt:
+          description: When the key entered pendingDeletion.
+          type: string
+          format: date-time
+        cancelDeadline:
+          description: scheduledAt plus windowDays. Until then cancelKeyDeletion succeeds.
+            Afterwards the key is deleted once no consumer references it, and
+            stays cancellable until then. No key material is destroyed before
+            this time.
+          type: string
+          format: date-time
+    keyV2Spec:
+      description: A key's specification, the customer's intent.
+      type: object
+      required:
+        - vaultId
+        - algorithm
+        - protectionMode
+        - desiredState
+        - rotation
+      properties:
+        vaultId:
+          $ref: "#/components/schemas/resourceIDV2"
+        algorithm:
+          $ref: "#/components/schemas/algorithmV2"
+        protectionMode:
+          $ref: "#/components/schemas/protectionModeV2"
+        desiredState:
+          $ref: "#/components/schemas/keyDesiredStateV2"
+        rotation:
+          $ref: "#/components/schemas/keyRotationV2"
+    manualRotationsV2:
+      description: A key's use of its lifetime limit of 25 manual rotations.
+      type: object
+      required:
+        - used
+        - limit
+      properties:
+        used:
+          description: Manual rotations used.
+          type: integer
+        limit:
+          description: The limit, 25.
+          type: integer
+    keyDestructionV2:
+      description: Destruction of a deleted key's material.
+      type: object
+      properties:
+        heldReason:
+          $ref: "#/components/schemas/heldReasonV2"
+        destroyedAt:
+          description: When the key's material was destroyed. Absent until then.
+          type: string
+          format: date-time
+    keyEraseV2:
+      description: Verification of when every copy of a destroyed key's material,
+        backups included, is erased.
+      type: object
+      required:
+        - eraseVerified
+      properties:
+        eraseVerified:
+          description: Whether the date by which every copy is erased is confirmed.
+          type: boolean
+        eraseDate:
+          description: The date by which every copy of the key's material, backups
+            included, is erased. Present only when eraseVerified is true.
+          type: string
+          format: date-time
+    keyV2Status:
+      description: A key's current state and status.
+      type: object
+      required:
+        - state
+        - regionId
+        - manualRotations
+        - pendingRotations
+      properties:
+        state:
+          $ref: "#/components/schemas/keyStateV2"
+        deletion:
+          $ref: "#/components/schemas/keyDeletionV2"
+        nextRotationTime:
+          description: When the key is next rotated automatically. Absent unless the key
+            is enabled and holds fewer than 250 versions.
+          type: string
+          format: date-time
+        regionId:
+          description: The key's region, from its vault.
+          type: string
+        currentVersion:
+          description: The key's current version, used for new encryption. Absent until
+            the first version is ready.
+          type: integer
+        manualRotations:
+          $ref: "#/components/schemas/manualRotationsV2"
+        pendingRotations:
+          description: Rotations requested with rotateKey that are not yet complete. A
+            rotation still pending when the key is disabled is discarded.
+          type: integer
+          minimum: 0
+        references:
+          description: The consumers that use the key, such as
+            clusters.nks.nscale.com/<clusterID>. A consumer can use the key only
+            while it is listed, and the key's deletion completes only once the
+            list is empty.
+          type: array
+          maxItems: 1000
+          items:
+            type: string
+        effectiveBy:
+          description: After a disable or deletion schedule is applied, the time by which
+            it normally has fully taken effect. From then the key is not used
+            for any cryptographic operation, and NKS clusters that reference it
+            have stopped writing Secrets under it; a running cluster keeps
+            serving Secrets it already holds until its API servers restart. The
+            time can be later than when the field appears. Absent until the
+            change is applied in the key's region; metadata.provisioningStatus
+            can still read provisioning for a short time after it appears.
+            Absent while the key's requested state is enabled.
+          type: string
+          format: date-time
+        destruction:
+          $ref: "#/components/schemas/keyDestructionV2"
+        erase:
+          $ref: "#/components/schemas/keyEraseV2"
+    keyV2Read:
+      description: A key.
+      type: object
+      required:
+        - metadata
+        - spec
+        - status
+      properties:
+        metadata:
+          $ref: "#/components/schemas/projectScopedResourceReadMetadata"
+        spec:
+          $ref: "#/components/schemas/keyV2Spec"
+        status:
+          $ref: "#/components/schemas/keyV2Status"
+    keysV2Read:
+      description: A list of keys.
+      type: array
+      items:
+        $ref: "#/components/schemas/keyV2Read"
+    keyVersionV2Read:
+      description: A key version. Key material is never returned.
+      type: object
+      required:
+        - number
+        - origin
+        - phase
+        - allocatedAt
+        - current
+      properties:
+        number:
+          description: The version number, unique within the key and never reused.
+          type: integer
+          minimum: 1
+        origin:
+          $ref: "#/components/schemas/versionOriginV2"
+        phase:
+          $ref: "#/components/schemas/keyVersionPhaseV2"
+        allocatedAt:
+          description: When the version was created.
+          type: string
+          format: date-time
+        current:
+          description: Whether this is the key's current version, used for new encryption.
+          type: boolean
+    keyVersionsV2Read:
+      description: A key's versions, oldest first.
+      type: array
+      items:
+        $ref: "#/components/schemas/keyVersionV2Read"
+    kubernetesLabelValue:
+      description: >-
+        A valid Kubernetes label value, typically used for resource names that
+        can be
+
+        indexed in the database.
+      type: string
+      pattern: ^[0-9A-Za-z](?:[0-9A-Za-z-_.]{0,61}[0-9A-Za-z])?$
+    tag:
+      description: >-
+        A tag mapping arbitrary names to values.  These have no special meaning
+
+        for any component are are intended for use by end users to add
+        additional
+
+        context to a resource, for example to categorize it.
+      type: object
+      required:
+        - name
+        - value
+      properties:
+        name:
+          description: A unique tag name.
+          type: string
+        value:
+          description: The value of the tag.
+          type: string
+    tagList:
+      description: A list of tags.
+      type: array
+      items:
+        $ref: "#/components/schemas/tag"
+    resourceMetadata:
+      description: Metadata required for all API resource reads and writes.
+      required:
+        - name
+      properties:
+        name:
+          $ref: "#/components/schemas/kubernetesLabelValue"
+        description:
+          description: The resource description, this optionally augments the name with
+            more context.
+          type: string
+        tags:
+          $ref: "#/components/schemas/tagList"
+    staticResourceMetadata:
+      description: |
+        This metadata is for resources that just exist, and don't require
+        any provisioning and health status, but benefit from a standardized
+        metadata format.
+      type: object
+      allOf:
+        - $ref: "#/components/schemas/resourceMetadata"
+        - type: object
+          required:
+            - id
+            - creationTime
+          properties:
+            id:
+              description: The unique resource ID.
+              type: string
+            creationTime:
+              description: The time the resource was created.
+              type: string
+              format: date-time
+            createdBy:
+              description: The user who created the resource.
+              type: string
+            modifiedTime:
+              description: The time a resource was updated.
+              type: string
+              format: date-time
+            modifiedBy:
+              description: The user who updated the resource.
+              type: string
+    resourceProvisioningStatus:
+      description: The provisioning state of a resource.
+      type: string
+      enum:
+        - pending
+        - provisioning
+        - provisioned
+        - deprovisioning
+        - error
+    provisioningStatusReason:
+      description: |-
+        A closed, generic classification of a resource's provisioning state,
+        finer-grained than provisioningStatus. This vocabulary is owned by the
+        platform and is the same across all resources; domain-specific state
+        (e.g. an instance's lifecycle phase) is carried on other mechanisms and
+        never appears here.
+      type: string
+      enum:
+        - Provisioning
+        - Provisioned
+        - Errored
+        - Deprovisioning
+        - Deprovisioned
+        - DependencyNotReady
+        - DependencyFailed
+        - DependencyNotFound
+    provisioningStatusDetail:
+      description: |-
+        Human-facing detail about the current provisioning state: a
+        machine-classifiable reason drawn from a closed vocabulary, and a
+        user-safe human-readable message. Derived from the resource's status and
+        supplements the coarse provisioningStatus; never stored.
+      type: object
+      required:
+        - reason
+        - message
+      properties:
+        reason:
+          $ref: "#/components/schemas/provisioningStatusReason"
+        message:
+          description: A user-safe, human-readable description of the provisioning state.
+          type: string
+    resourceHealthStatus:
+      description: The health state of a resource.
+      type: string
+      enum:
+        - unknown
+        - healthy
+        - degraded
+        - error
+    healthStatusReason:
+      description: >-
+        A closed, generic classification of a resource's health — the raw health
+
+        condition reason, finer-grained than the coarse healthStatus. Owned by
+        the
+
+        platform and the same across all resources.
+      type: string
+      enum:
+        - Healthy
+        - Degraded
+        - Unknown
+    healthStatusDetail:
+      description: >-
+        Human-facing detail about the current health state: a
+        machine-classifiable
+
+        reason drawn from a closed vocabulary, and a user-safe human-readable
+
+        message (e.g. "2/12 nodes are down"). Derived from the resource's status
+        and
+
+        supplements the coarse healthStatus; never stored.
+      type: object
+      required:
+        - reason
+        - message
+      properties:
+        reason:
+          $ref: "#/components/schemas/healthStatusReason"
+        message:
+          description: A user-safe, human-readable description of the health state.
+          type: string
+    resourceReadMetadata:
+      description: Metadata required by all resource reads.
+      allOf:
+        - $ref: "#/components/schemas/staticResourceMetadata"
+        - type: object
+          required:
+            - provisioningStatus
+            - healthStatus
+          properties:
+            deletionTime:
+              description: The time the resource was deleted.
+              type: string
+              format: date-time
+            provisioningStatus:
+              $ref: "#/components/schemas/resourceProvisioningStatus"
+            provisioningStatusDetail:
+              $ref: "#/components/schemas/provisioningStatusDetail"
+            healthStatus:
+              $ref: "#/components/schemas/resourceHealthStatus"
+            healthStatusDetail:
+              $ref: "#/components/schemas/healthStatusDetail"
+    organizationScopedResourceReadMetadata:
+      description: Metadata required by organization scoped resource reads.
+      allOf:
+        - $ref: "#/components/schemas/resourceReadMetadata"
+        - type: object
+          required:
+            - organizationId
+          properties:
+            organizationId:
+              description: The organization identifier the resource belongs to.
+              type: string
+    projectScopedResourceReadMetadata:
+      description: Metadata required by project scoped resource reads.
+      allOf:
+        - $ref: "#/components/schemas/organizationScopedResourceReadMetadata"
+        - type: object
+          required:
+            - projectId
+          properties:
+            projectId:
+              description: The project identifier the resource belongs to.
+              type: string
+    error:
+      description: Generic error message, compatible with oauth2.
+      type: object
+      required:
+        - error
+        - error_description
+      properties:
+        error:
+          description: A terse error string expanding on the HTTP error code. Errors are
+            based on the OAuth 2.02 specification, but are expanded with
+            proprietary status codes for APIs other than those specified by
+            OAuth 2.02.
+          type: string
+          enum:
+            - invalid_request
+            - server_error
+            - access_denied
+            - not_found
+            - conflict
+            - method_not_allowed
+            - unsupported_media_type
+            - request_entity_too_large
+            - unprocessable_content
+            - forbidden
+        error_description:
+          description: Verbose message describing the error.
+          type: string
+        trace_id:
+          description: Unique trace identifier for the request.
+          type: string
