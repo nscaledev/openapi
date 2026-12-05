@@ -1,4 +1,4 @@
-# kms — latest (v0.1.39)
+# kms — latest (v0.1.40)
 
 [Open in Swagger UI](https://petstore.swagger.io/?url=https://raw.githubusercontent.com/nscaledev/openapi/main/kms/latest/openapi.yaml)
 
