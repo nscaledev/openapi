@@ -1,4 +1,4 @@
-# inference — latest (v0.30.0)
+# inference — latest (v0.31.0)
 
 [Open in Swagger UI](https://petstore.swagger.io/?url=https://raw.githubusercontent.com/nscaledev/openapi/main/inference/latest/openapi.yaml)
 
