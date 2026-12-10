@@ -9549,6 +9549,10 @@ components:
         context_length:
           type: integer
           minimum: 0
+        quantization:
+          type: string
+          description: Weight quantization from the model config, for example nvfp4.
+            Omitted when not configured.
         pricing:
           $ref: "#/components/schemas/ModelPricing"
       required:
