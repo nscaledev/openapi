@@ -2234,8 +2234,7 @@ paths:
       description: "Lists the same caller-visible models as GET /v1/models, in the
         Anthropic models-list format. All models are returned in one page:
         has_more is always false, and limit, before_id and after_id are not
-        supported. Errors use the OpenAI error format. Retrieving a single model
-        in Anthropic format is not supported."
+        supported. Errors use the OpenAI error format."
       responses:
         "200":
           description: Successful catalog lookup.
@@ -2374,6 +2373,165 @@ paths:
               schema:
                 type: string
       parameters:
+        - $ref: "#/components/parameters/OrganizationId"
+        - $ref: "#/components/parameters/RequestId"
+  /anthropic/v1/models/{model}:
+    get:
+      operationId: getAnthropicModel
+      tags:
+        - Models
+      summary: Get a model in Anthropic format
+      description: Returns the entry GET /anthropic/v1/models lists for this model ID,
+        in the Anthropic model format. Model IDs can contain slashes; supply the
+        complete model ID in the remaining path. A model the caller cannot see
+        returns the same 404 as an unknown model. Errors use the OpenAI error
+        format.
+      responses:
+        "200":
+          description: Successful catalog lookup.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnthropicModelInfo"
+          headers:
+            X-Request-Id:
+              description: Identifier for this request. Include this response value when
+                contacting support. It may differ from a caller-supplied
+                X-Request-Id.
+              schema:
+                type: string
+        "400":
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InferenceError"
+          headers:
+            X-Request-Id:
+              description: Identifier for this request. Include this response value when
+                contacting support. It may differ from a caller-supplied
+                X-Request-Id.
+              schema:
+                type: string
+        "401":
+          description: Missing or invalid credentials.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InferenceError"
+          headers:
+            X-Request-Id:
+              description: Identifier for this request. Include this response value when
+                contacting support. It may differ from a caller-supplied
+                X-Request-Id.
+              schema:
+                type: string
+        "403":
+          description: Caller is not authorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InferenceError"
+          headers:
+            X-Request-Id:
+              description: Identifier for this request. Include this response value when
+                contacting support. It may differ from a caller-supplied
+                X-Request-Id.
+              schema:
+                type: string
+        "404":
+          description: Unknown endpoint or model.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InferenceError"
+          headers:
+            X-Request-Id:
+              description: Identifier for this request. Include this response value when
+                contacting support. It may differ from a caller-supplied
+                X-Request-Id.
+              schema:
+                type: string
+        "429":
+          description: Request rate, concurrency or token budget exceeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InferenceError"
+          headers:
+            X-Request-Id:
+              description: Identifier for this request. Include this response value when
+                contacting support. It may differ from a caller-supplied
+                X-Request-Id.
+              schema:
+                type: string
+            Retry-After:
+              description: Seconds before retrying a per-caller rate-limit rejection. Other
+                429 responses may omit this header.
+              schema:
+                type: integer
+                minimum: 0
+        "500":
+          description: Internal error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InferenceError"
+          headers:
+            X-Request-Id:
+              description: Identifier for this request. Include this response value when
+                contacting support. It may differ from a caller-supplied
+                X-Request-Id.
+              schema:
+                type: string
+        "502":
+          description: The request could not be completed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InferenceError"
+          headers:
+            X-Request-Id:
+              description: Identifier for this request. Include this response value when
+                contacting support. It may differ from a caller-supplied
+                X-Request-Id.
+              schema:
+                type: string
+        "503":
+          description: Temporarily unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InferenceError"
+          headers:
+            X-Request-Id:
+              description: Identifier for this request. Include this response value when
+                contacting support. It may differ from a caller-supplied
+                X-Request-Id.
+              schema:
+                type: string
+        "504":
+          description: Request timed out.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InferenceError"
+          headers:
+            X-Request-Id:
+              description: Identifier for this request. Include this response value when
+                contacting support. It may differ from a caller-supplied
+                X-Request-Id.
+              schema:
+                type: string
+      parameters:
+        - name: model
+          in: path
+          required: true
+          description: Complete model ID, including organization or publisher prefixes
+            separated by slashes.
+          schema:
+            type: string
+            minLength: 1
         - $ref: "#/components/parameters/OrganizationId"
         - $ref: "#/components/parameters/RequestId"
   /v1/model-cards/{model}:
