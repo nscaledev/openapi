@@ -606,7 +606,9 @@ paths:
               schema:
                 type: string
         "429":
-          description: Request rate, concurrency or token budget exceeded.
+          description: Request rate, concurrency or token budget exceeded (type
+            rate_limit_error), or the organization has insufficient credit (type
+            insufficient_credit_error).
           content:
             application/json:
               schema:
@@ -843,7 +845,9 @@ paths:
               schema:
                 type: string
         "429":
-          description: Request rate, concurrency or token budget exceeded.
+          description: Request rate, concurrency or token budget exceeded (type
+            rate_limit_error), or the organization has insufficient credit (type
+            insufficient_credit_error).
           content:
             application/json:
               schema:
@@ -1080,7 +1084,9 @@ paths:
               schema:
                 type: string
         "429":
-          description: Request rate, concurrency or token budget exceeded.
+          description: Request rate, concurrency or token budget exceeded (type
+            rate_limit_error), or the organization has insufficient credit (type
+            insufficient_credit_error).
           content:
             application/json:
               schema:
@@ -1314,7 +1320,9 @@ paths:
               schema:
                 type: string
         "429":
-          description: Request rate, concurrency or token budget exceeded.
+          description: Request rate, concurrency or token budget exceeded (type
+            rate_limit_error), or the organization has insufficient credit (type
+            insufficient_credit_error).
           content:
             application/json:
               schema:
@@ -1550,7 +1558,9 @@ paths:
               schema:
                 type: string
         "429":
-          description: Request rate, concurrency or token budget exceeded.
+          description: Request rate, concurrency or token budget exceeded (type
+            rate_limit_error), or the organization has insufficient credit (type
+            insufficient_credit_error).
           content:
             application/json:
               schema:
@@ -1800,7 +1810,9 @@ paths:
               schema:
                 type: string
         "429":
-          description: Request rate, concurrency or token budget exceeded.
+          description: Request rate, concurrency or token budget exceeded (type
+            rate_limit_error), or the organization has insufficient credit (type
+            insufficient_credit_error).
           content:
             application/json:
               schema:
