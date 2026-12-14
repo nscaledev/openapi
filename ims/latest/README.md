@@ -1,4 +1,4 @@
-# ims — latest (v0.30.2)
+# ims — latest (v0.32.1)
 
 [Open in Swagger UI](https://petstore.swagger.io/?url=https://raw.githubusercontent.com/nscaledev/openapi/main/ims/latest/openapi.yaml)
 

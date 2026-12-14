@@ -1782,7 +1782,11 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
-          description: Conflict
+          description: "Deployment changed since IMS read it
+            (deployment_update_precondition_failed): read the deployment again
+            before updating. Also returned for an unfinished change, a
+            deployment that is not ready, insufficient GPU capacity, or another
+            deployment conflict."
         "422":
           content:
             application/json:
