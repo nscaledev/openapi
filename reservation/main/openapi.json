@@ -1084,6 +1084,68 @@
         }
       }
     },
+    "/api/v2/placements/{placementID}/servers/{serverID}/remove": {
+      "description": "Give up one drained host while the rest of the Placement keeps running.",
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/placementIDParameter"
+        },
+        {
+          "$ref": "#/components/parameters/serverIDParameter"
+        },
+        {
+          "$ref": "#/components/parameters/memberIfMatchParameter"
+        }
+      ],
+      "post": {
+        "operationId": "removePlacementServer",
+        "description": "Requires reservation:placements/update and the member entityTag in\nIf-Match. The member must be confirmed Drained and still hold its\nhost row. Removal is one-way: the member becomes Removed, its host is\nreleased and the member retired asynchronously. The last host of a\nPlacement cannot be removed; delete the Placement instead. Retry with\nthe same tag after an uncertain reply; a 412 then may mean the first\nrequest was applied, so reread: desiredState Removed, or 404 once\nremoval has finished. When the server runs without\n--placement-host-removal the endpoint answers 404.",
+        "summary": "Remove placement server host",
+        "tags": [
+          "Placement Servers"
+        ],
+        "security": [
+          {
+            "oauth2Authentication": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The current entity tag identifies a member already Removed; nothing changed."
+          },
+          "202": {
+            "description": "The request has been accepted and will be fulfilled asynchronously."
+          },
+          "400": {
+            "$ref": "#/components/responses/badRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/notFoundResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/conflictResponse"
+          },
+          "412": {
+            "$ref": "#/components/responses/memberActionPreconditionFailedResponse"
+          },
+          "428": {
+            "$ref": "#/components/responses/preconditionRequiredResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/internalServerErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/memberAdmissionUnavailableResponse"
+          }
+        }
+      }
+    },
     "/api/v2/placements/{placementID}/servers/{serverID}/reconcile": {
       "description": "Accepts reconciliation of one drifted server owned by a Placement: the\nservice converges the server to the placement's declared image. The\nbacking host and its pin are preserved; the server's local disk contents\nare lost. A no-op if the server already runs the placement's image.",
       "parameters": [
@@ -2491,7 +2553,8 @@
             "type": "string",
             "enum": [
               "Running",
-              "Drained"
+              "Drained",
+              "Removed"
             ]
           },
           "lifecycleState": {
