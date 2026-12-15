@@ -627,7 +627,7 @@
         ],
         "responses": {
           "200": {
-            "$ref": "#/components/responses/placementV2Response"
+            "$ref": "#/components/responses/placementV2GetResponse"
           },
           "400": {
             "$ref": "#/components/responses/badRequestResponse"
@@ -715,6 +715,65 @@
           },
           "500": {
             "$ref": "#/components/responses/internalServerErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/v2/placements/{placementID}/hosts/add": {
+      "description": "Synchronously adds exact, named free hosts to an existing Explicit\nPlacement. The request names infrastructure references of hosts in the\nparent Reservation's accepted claim. Every named host must resolve to\none host of that claim, be held by no Placement, and still belong to the\nReservation's claimed topology; otherwise nothing is added. Hosts are\nadded to the Placement's slot ledger and their servers boot like any\nother member, without applying the Placement's placement constraints\nor readiness policy. The Placement's spec.count remains its create-time\nrequest; status.heldHostCount is its size after an add.",
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/placementIDParameter"
+        },
+        {
+          "$ref": "#/components/parameters/ifMatchParameter"
+        }
+      ],
+      "post": {
+        "operationId": "addPlacementHosts",
+        "description": "Adds hosts to an Explicit Placement. Requires an If-Match header\ncarrying the Placement's current host entity tag from a Placement\nread. The add is all-or-nothing. A Placement that is converting, has\nno hosts yet, or has changed since the tag was read is refused.",
+        "summary": "Add hosts to a placement",
+        "tags": [
+          "Placements"
+        ],
+        "security": [
+          {
+            "oauth2Authentication": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/placementHostAddRequestBody"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/placementHostAddResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/badRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/notFoundResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/conflictResponse"
+          },
+          "412": {
+            "$ref": "#/components/responses/preconditionFailedResponse"
+          },
+          "428": {
+            "$ref": "#/components/responses/preconditionRequiredResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/internalServerErrorResponse"
+          },
+          "503": {
+            "$ref": "#/components/responses/serviceUnavailableResponse"
           }
         }
       }
@@ -2227,7 +2286,8 @@
           "regionId",
           "reservationId",
           "networkId",
-          "statusCurrent"
+          "statusCurrent",
+          "heldHostCount"
         ],
         "properties": {
           "regionId": {
@@ -2245,6 +2305,15 @@
           "statusCurrent": {
             "description": "Whether the observed status, including updatedHostCount and\ndriftedHostCount, reflects the placement's current spec. It is false\nbetween a spec change (such as an image update) and the next\nreconcile that re-observes the servers, during which the image\nconvergence counts must not be trusted.",
             "type": "boolean"
+          },
+          "heldHostCount": {
+            "description": "Number of hosts the placement currently holds. spec.count is the\nsize requested at create; this is the current size after any host\nadditions.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "hostEntityTag": {
+            "description": "Hash of the hosts the placement currently holds, by slot ordinal\nand normalized infrastructure reference. Absent when the placement\nholds no hosts. Quote this value back as the If-Match\nprecondition for host changes, or send the ETag header of this\nread.",
+            "type": "string"
           },
           "readyHostCount": {
             "description": "Number of hosts whose Region server resources are ready.",
@@ -2295,6 +2364,73 @@
           },
           "status": {
             "$ref": "#/components/schemas/placementV2Status"
+          }
+        }
+      },
+      "placementHostAddSpec": {
+        "description": "The hosts to add to a placement.",
+        "type": "object",
+        "required": [
+          "infrastructureRefs"
+        ],
+        "properties": {
+          "infrastructureRefs": {
+            "description": "Infrastructure references of free hosts in the parent\nReservation's accepted claim, each naming exactly one host. The\nsame OpenStack Ironic reference form the Placement's servers use.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "placementHostAddRequest": {
+        "description": "A request to add hosts to a placement.",
+        "type": "object",
+        "required": [
+          "spec"
+        ],
+        "properties": {
+          "spec": {
+            "$ref": "#/components/schemas/placementHostAddSpec"
+          }
+        }
+      },
+      "addedPlacementHost": {
+        "description": "A host added to a placement.",
+        "type": "object",
+        "required": [
+          "infrastructureRef",
+          "placementServerId"
+        ],
+        "properties": {
+          "infrastructureRef": {
+            "description": "The normalized infrastructure reference of the added host.",
+            "type": "string"
+          },
+          "placementServerId": {
+            "description": "The Placement server identity assigned to the added host.",
+            "type": "string"
+          }
+        }
+      },
+      "placementHostAddResult": {
+        "description": "The result of a placement host add request.",
+        "type": "object",
+        "required": [
+          "placement",
+          "addedHosts"
+        ],
+        "properties": {
+          "placement": {
+            "$ref": "#/components/schemas/placementV2Read"
+          },
+          "addedHosts": {
+            "description": "The hosts added, in request order.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/addedPlacementHost"
+            }
           }
         }
       },
@@ -3117,6 +3253,25 @@
           }
         }
       },
+      "placementHostAddRequestBody": {
+        "description": "A request to add hosts to a placement.",
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/placementHostAddRequest"
+            },
+            "example": {
+              "spec": {
+                "infrastructureRefs": [
+                  "00000000-0000-0000-0000-000000000003",
+                  "00000000-0000-0000-0000-000000000004"
+                ]
+              }
+            }
+          }
+        }
+      },
       "placementV2CreateRequest": {
         "description": "A request to create a placement.",
         "required": true,
@@ -3621,6 +3776,136 @@
           }
         }
       },
+      "placementV2GetResponse": {
+        "description": "A placement.",
+        "headers": {
+          "ETag": {
+            "description": "The Placement's current host entity tag, quoted as a strong entity tag, for use as a host add request's If-Match precondition. Absent when the Placement holds no hosts.\n",
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/placementV2Read"
+            },
+            "example": {
+              "metadata": {
+                "id": "b8ce034e-fccb-4d6c-a0e0-af3e3f346715",
+                "name": "training-workers",
+                "organizationId": "9a8c6370-4065-4d4a-9da0-7678df40cd9d",
+                "projectId": "e36c058a-8eba-4f5b-91f4-f6ffb983795c",
+                "creationTime": "2026-04-28T11:03:12Z",
+                "createdBy": "john.doe@example.com",
+                "provisioningStatus": "pending",
+                "healthStatus": "healthy",
+                "tags": [
+                  {
+                    "name": "workload",
+                    "value": "training"
+                  }
+                ]
+              },
+              "spec": {
+                "count": 8,
+                "serverSpec": {
+                  "imageId": "ubuntu-24.04",
+                  "sshCertificateAuthorityId": "00de8f3c-77d6-424a-93c3-baf9153c7f21",
+                  "networking": {
+                    "securityGroups": [
+                      "7ddfdbf0-bdbf-4630-9220-f1e6876f2dd0"
+                    ]
+                  }
+                },
+                "constraints": {
+                  "policy": "spread",
+                  "maxSkew": 1,
+                  "minDomains": 3,
+                  "whenUnsatisfiable": "fail"
+                }
+              },
+              "status": {
+                "regionId": "c7568e2d-f9ab-453d-9a3a-51375f78426b",
+                "reservationId": "a64f9269-36e0-4312-b8d1-52d93d569b7b",
+                "networkId": "61f0ad85-3001-41cb-824a-e6a047668dfe",
+                "heldHostCount": 8,
+                "hostEntityTag": "sha256:4fd768f7a87c07aa81e7af8a765cdeaa0f7fe671052f3acbeec918522d026d2e",
+                "readyHostCount": 0
+              }
+            }
+          }
+        }
+      },
+      "placementHostAddResponse": {
+        "description": "The placement after the requested hosts were added.",
+        "headers": {
+          "ETag": {
+            "description": "The Placement's new host entity tag after this add, quoted as a strong entity tag, for use as the next host add request's If-Match precondition.\n",
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/placementHostAddResult"
+            },
+            "example": {
+              "placement": {
+                "metadata": {
+                  "id": "b8ce034e-fccb-4d6c-a0e0-af3e3f346715",
+                  "name": "training-workers",
+                  "organizationId": "9a8c6370-4065-4d4a-9da0-7678df40cd9d",
+                  "projectId": "e36c058a-8eba-4f5b-91f4-f6ffb983795c",
+                  "creationTime": "2026-04-28T11:03:12Z",
+                  "createdBy": "john.doe@example.com",
+                  "provisioningStatus": "pending",
+                  "healthStatus": "healthy"
+                },
+                "spec": {
+                  "count": 8,
+                  "serverSpec": {
+                    "imageId": "ubuntu-24.04",
+                    "sshCertificateAuthorityId": "00de8f3c-77d6-424a-93c3-baf9153c7f21",
+                    "networking": {
+                      "securityGroups": [
+                        "7ddfdbf0-bdbf-4630-9220-f1e6876f2dd0"
+                      ]
+                    }
+                  },
+                  "constraints": {
+                    "policy": "spread",
+                    "maxSkew": 1,
+                    "minDomains": 3,
+                    "whenUnsatisfiable": "fail"
+                  }
+                },
+                "status": {
+                  "regionId": "c7568e2d-f9ab-453d-9a3a-51375f78426b",
+                  "reservationId": "a64f9269-36e0-4312-b8d1-52d93d569b7b",
+                  "networkId": "61f0ad85-3001-41cb-824a-e6a047668dfe",
+                  "heldHostCount": 10,
+                  "hostEntityTag": "sha256:9c2a7f22a0a0bd4bb6768f8d49cc27a0a54f97c2f7d61f2e9d1b16c8c2b4a31a",
+                  "readyHostCount": 0
+                }
+              },
+              "addedHosts": [
+                {
+                  "infrastructureRef": "00000000-0000-0000-0000-000000000003",
+                  "placementServerId": "b8ce034e-fccb-4d6c-a0e0-af3e3f346715-000008"
+                },
+                {
+                  "infrastructureRef": "00000000-0000-0000-0000-000000000004",
+                  "placementServerId": "b8ce034e-fccb-4d6c-a0e0-af3e3f346715-000009"
+                }
+              ]
+            }
+          }
+        }
+      },
       "placementV2Response": {
         "description": "A placement.",
         "content": {
@@ -3667,6 +3952,7 @@
                 "regionId": "c7568e2d-f9ab-453d-9a3a-51375f78426b",
                 "reservationId": "a64f9269-36e0-4312-b8d1-52d93d569b7b",
                 "networkId": "61f0ad85-3001-41cb-824a-e6a047668dfe",
+                "heldHostCount": 0,
                 "readyHostCount": 0
               }
             }
@@ -3720,6 +4006,8 @@
                   "regionId": "c7568e2d-f9ab-453d-9a3a-51375f78426b",
                   "reservationId": "a64f9269-36e0-4312-b8d1-52d93d569b7b",
                   "networkId": "61f0ad85-3001-41cb-824a-e6a047668dfe",
+                  "heldHostCount": 8,
+                  "hostEntityTag": "sha256:4fd768f7a87c07aa81e7af8a765cdeaa0f7fe671052f3acbeec918522d026d2e",
                   "readyHostCount": 8
                 }
               }
