@@ -399,7 +399,7 @@
       ],
       "post": {
         "operationId": "addReservationUnits",
-        "description": "Add reservation units.",
+        "description": "Add reservation units. Answers 404 while the server does not enable Reservation unit add and PATCH.",
         "summary": "Add reservation units",
         "tags": [
           "Reservations"
@@ -461,7 +461,7 @@
       ],
       "patch": {
         "operationId": "patchReservationUnits",
-        "description": "Release and add reservation units.",
+        "description": "Release and add reservation units. Answers 404 while the server does not enable Reservation unit add and PATCH.",
         "summary": "Patch reservation units",
         "tags": [
           "Reservations"
