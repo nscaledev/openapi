@@ -227,7 +227,7 @@
                 }
               },
               "Retry-After": {
-                "description": "Seconds before retrying a per-caller rate-limit rejection. Other 429 responses may omit this header.",
+                "description": "Seconds before retrying a per-caller rate-limit rejection, or a model at its in-flight request cap. Other 429 responses may omit this header.",
                 "schema": {
                   "type": "integer",
                   "minimum": 0
@@ -563,7 +563,7 @@
                 }
               },
               "Retry-After": {
-                "description": "Seconds before retrying a per-caller rate-limit rejection. Other 429 responses may omit this header.",
+                "description": "Seconds before retrying a per-caller rate-limit rejection, or a model at its in-flight request cap. Other 429 responses may omit this header.",
                 "schema": {
                   "type": "integer",
                   "minimum": 0
@@ -899,7 +899,7 @@
                 }
               },
               "Retry-After": {
-                "description": "Seconds before retrying a per-caller rate-limit rejection. Other 429 responses may omit this header.",
+                "description": "Seconds before retrying a per-caller rate-limit rejection, or a model at its in-flight request cap. Other 429 responses may omit this header.",
                 "schema": {
                   "type": "integer",
                   "minimum": 0
@@ -1230,7 +1230,7 @@
                 }
               },
               "Retry-After": {
-                "description": "Seconds before retrying a per-caller rate-limit rejection. Other 429 responses may omit this header.",
+                "description": "Seconds before retrying a per-caller rate-limit rejection, or a model at its in-flight request cap. Other 429 responses may omit this header.",
                 "schema": {
                   "type": "integer",
                   "minimum": 0
@@ -1566,7 +1566,7 @@
                 }
               },
               "Retry-After": {
-                "description": "Seconds before retrying a per-caller rate-limit rejection. Other 429 responses may omit this header.",
+                "description": "Seconds before retrying a per-caller rate-limit rejection, or a model at its in-flight request cap. Other 429 responses may omit this header.",
                 "schema": {
                   "type": "integer",
                   "minimum": 0
@@ -1937,7 +1937,7 @@
                 }
               },
               "Retry-After": {
-                "description": "Seconds before retrying a per-caller rate-limit rejection. Other 429 responses may omit this header.",
+                "description": "Seconds before retrying a per-caller rate-limit rejection, or a model at its in-flight request cap. Other 429 responses may omit this header.",
                 "schema": {
                   "type": "integer",
                   "minimum": 0
@@ -2206,7 +2206,7 @@
                 }
               },
               "Retry-After": {
-                "description": "Seconds before retrying a per-caller rate-limit rejection. Other 429 responses may omit this header.",
+                "description": "Seconds before retrying a per-caller rate-limit rejection, or a model at its in-flight request cap. Other 429 responses may omit this header.",
                 "schema": {
                   "type": "integer",
                   "minimum": 0
@@ -2413,7 +2413,7 @@
                 }
               },
               "Retry-After": {
-                "description": "Seconds before retrying a per-caller rate-limit rejection. Other 429 responses may omit this header.",
+                "description": "Seconds before retrying a per-caller rate-limit rejection, or a model at its in-flight request cap. Other 429 responses may omit this header.",
                 "schema": {
                   "type": "integer",
                   "minimum": 0
@@ -2630,7 +2630,7 @@
                 }
               },
               "Retry-After": {
-                "description": "Seconds before retrying a per-caller rate-limit rejection. Other 429 responses may omit this header.",
+                "description": "Seconds before retrying a per-caller rate-limit rejection, or a model at its in-flight request cap. Other 429 responses may omit this header.",
                 "schema": {
                   "type": "integer",
                   "minimum": 0
@@ -2837,7 +2837,7 @@
                 }
               },
               "Retry-After": {
-                "description": "Seconds before retrying a per-caller rate-limit rejection. Other 429 responses may omit this header.",
+                "description": "Seconds before retrying a per-caller rate-limit rejection, or a model at its in-flight request cap. Other 429 responses may omit this header.",
                 "schema": {
                   "type": "integer",
                   "minimum": 0
@@ -3054,7 +3054,7 @@
                 }
               },
               "Retry-After": {
-                "description": "Seconds before retrying a per-caller rate-limit rejection. Other 429 responses may omit this header.",
+                "description": "Seconds before retrying a per-caller rate-limit rejection, or a model at its in-flight request cap. Other 429 responses may omit this header.",
                 "schema": {
                   "type": "integer",
                   "minimum": 0
@@ -3271,7 +3271,7 @@
                 }
               },
               "Retry-After": {
-                "description": "Seconds before retrying a per-caller rate-limit rejection. Other 429 responses may omit this header.",
+                "description": "Seconds before retrying a per-caller rate-limit rejection, or a model at its in-flight request cap. Other 429 responses may omit this header.",
                 "schema": {
                   "type": "integer",
                   "minimum": 0
