@@ -731,7 +731,7 @@
       ],
       "post": {
         "operationId": "addPlacementHosts",
-        "description": "Adds hosts to an Explicit Placement. Requires an If-Match header\ncarrying the Placement's current host entity tag from a Placement\nread. The add is all-or-nothing. A Placement that is converting, has\nno hosts yet, or has changed since the tag was read is refused.",
+        "description": "Adds hosts to an Explicit Placement. Requires an If-Match header\ncarrying the Placement's current host entity tag from a Placement\nread. The add is all-or-nothing. A Placement that has no hosts yet,\nor has changed since the tag was read, is refused.",
         "summary": "Add hosts to a placement",
         "tags": [
           "Placements"

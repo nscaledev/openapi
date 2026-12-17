@@ -507,8 +507,8 @@ paths:
       description: |-
         Adds hosts to an Explicit Placement. Requires an If-Match header
         carrying the Placement's current host entity tag from a Placement
-        read. The add is all-or-nothing. A Placement that is converting, has
-        no hosts yet, or has changed since the tag was read is refused.
+        read. The add is all-or-nothing. A Placement that has no hosts yet,
+        or has changed since the tag was read, is refused.
       summary: Add hosts to a placement
       tags:
         - Placements
