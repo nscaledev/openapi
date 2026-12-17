@@ -436,12 +436,13 @@ paths:
         Update a placement. The server image (spec.serverSpec.imageId),
         userData (spec.serverSpec.userData), and update strategy
         (spec.updateStrategy) may change; all other fields are immutable
-        after creation. A userData change requires Explicit lifecycle or
-        returns 409. Omitted userData keeps the stored value; an empty string
-        clears it. Invalid userData returns 400. A userData-only change
-        affects future server creation, without changing existing servers
-        or starting a rollout. Explicit Reconcile applies the current image
-        and userData to one member; Legacy Reconcile remains image-only.
+        after creation. A userData change requires a deployment that enables
+        userData rebuilds, or returns 409. Omitted userData keeps the stored
+        value; an empty string clears it. Invalid userData returns 400. A
+        userData-only change affects future server creation, without changing
+        existing servers or starting a rollout. Reconcile applies the current
+        image, and where the deployment enables userData rebuilds its
+        userData, to one member.
         Changing the image flags the placement's servers as drifted;
         they converge per the update strategy,
         or one at a time with the per-server reconcile action.
@@ -1947,7 +1948,8 @@ components:
         - hostReadiness
       properties:
         desiredState:
-          description: The accepted desired state of the member, omitted for Legacy members.
+          description: The accepted desired state of the member, omitted until the member
+            exists.
           type: string
           enum:
             - Running
@@ -1955,8 +1957,8 @@ components:
             - Removed
         lifecycleState:
           description: |-
-            The member's progress towards its desired state, omitted for
-            Legacy members. An accepted Boot reads Provisioning and an
+            The member's progress towards its desired state, omitted until
+            the member exists. An accepted Boot reads Provisioning and an
             accepted Drain reads Draining before the service has observed
             them.
           type: string
@@ -1986,8 +1988,8 @@ components:
           description: |-
             Opaque quoted strong tag identifying the member version the
             client read: the member's identity, its desired-state version and
-            the Placement configuration generation. Omitted for Legacy
-            members. Supply the original value in If-Match on Boot or Drain;
+            the Placement configuration generation. Omitted until the member
+            exists. Supply the original value in If-Match on Boot or Drain;
             either action accepts it, subject to its own state checks.
           type: string
         regionId:

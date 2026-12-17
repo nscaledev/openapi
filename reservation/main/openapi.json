@@ -648,7 +648,7 @@
       },
       "put": {
         "operationId": "updatePlacement",
-        "description": "Update a placement. The server image (spec.serverSpec.imageId),\nuserData (spec.serverSpec.userData), and update strategy\n(spec.updateStrategy) may change; all other fields are immutable\nafter creation. A userData change requires Explicit lifecycle or\nreturns 409. Omitted userData keeps the stored value; an empty string\nclears it. Invalid userData returns 400. A userData-only change\naffects future server creation, without changing existing servers\nor starting a rollout. Explicit Reconcile applies the current image\nand userData to one member; Legacy Reconcile remains image-only.\nChanging the image flags the placement's servers as drifted;\nthey converge per the update strategy,\nor one at a time with the per-server reconcile action.",
+        "description": "Update a placement. The server image (spec.serverSpec.imageId),\nuserData (spec.serverSpec.userData), and update strategy\n(spec.updateStrategy) may change; all other fields are immutable\nafter creation. A userData change requires a deployment that enables\nuserData rebuilds, or returns 409. Omitted userData keeps the stored\nvalue; an empty string clears it. Invalid userData returns 400. A\nuserData-only change affects future server creation, without changing\nexisting servers or starting a rollout. Reconcile applies the current\nimage, and where the deployment enables userData rebuilds its\nuserData, to one member.\nChanging the image flags the placement's servers as drifted;\nthey converge per the update strategy,\nor one at a time with the per-server reconcile action.",
         "summary": "Update placement",
         "tags": [
           "Placements"
@@ -2549,7 +2549,7 @@
         ],
         "properties": {
           "desiredState": {
-            "description": "The accepted desired state of the member, omitted for Legacy members.",
+            "description": "The accepted desired state of the member, omitted until the member exists.",
             "type": "string",
             "enum": [
               "Running",
@@ -2558,7 +2558,7 @@
             ]
           },
           "lifecycleState": {
-            "description": "The member's progress towards its desired state, omitted for\nLegacy members. An accepted Boot reads Provisioning and an\naccepted Drain reads Draining before the service has observed\nthem.",
+            "description": "The member's progress towards its desired state, omitted until\nthe member exists. An accepted Boot reads Provisioning and an\naccepted Drain reads Draining before the service has observed\nthem.",
             "type": "string",
             "enum": [
               "Provisioning",
@@ -2581,7 +2581,7 @@
             "minimum": 0
           },
           "entityTag": {
-            "description": "Opaque quoted strong tag identifying the member version the\nclient read: the member's identity, its desired-state version and\nthe Placement configuration generation. Omitted for Legacy\nmembers. Supply the original value in If-Match on Boot or Drain;\neither action accepts it, subject to its own state checks.",
+            "description": "Opaque quoted strong tag identifying the member version the\nclient read: the member's identity, its desired-state version and\nthe Placement configuration generation. Omitted until the member\nexists. Supply the original value in If-Match on Boot or Drain;\neither action accepts it, subject to its own state checks.",
             "type": "string"
           },
           "regionId": {
