@@ -648,7 +648,7 @@
       },
       "put": {
         "operationId": "updatePlacement",
-        "description": "Update a placement. Only the server image (spec.serverSpec.imageId)\nand the update strategy (spec.updateStrategy) may change; all other\nfields are immutable after creation. Changing the image flags the\nplacement's servers as drifted; they converge per the update strategy,\nor one at a time with the per-server reconcile action.",
+        "description": "Update a placement. The server image (spec.serverSpec.imageId),\nuserData (spec.serverSpec.userData), and update strategy\n(spec.updateStrategy) may change; all other fields are immutable\nafter creation. A userData change requires a deployment that enables\nuserData rebuilds, or returns 409. Omitted userData keeps the stored\nvalue; an empty string clears it. Invalid userData returns 400. A\nuserData-only change affects future server creation, without changing\nexisting servers or starting a rollout. Reconcile applies the current\nimage, and where the deployment enables userData rebuilds its\nuserData, to one member.\nChanging the image flags the placement's servers as drifted;\nthey converge per the update strategy,\nor one at a time with the per-server reconcile action.",
         "summary": "Update placement",
         "tags": [
           "Placements"
@@ -731,7 +731,7 @@
       ],
       "post": {
         "operationId": "addPlacementHosts",
-        "description": "Adds hosts to an Explicit Placement. Requires an If-Match header\ncarrying the Placement's current host entity tag from a Placement\nread. The add is all-or-nothing. A Placement that is converting, has\nno hosts yet, or has changed since the tag was read is refused.",
+        "description": "Adds hosts to an Explicit Placement. Requires an If-Match header\ncarrying the Placement's current host entity tag from a Placement\nread. The add is all-or-nothing. A Placement that has no hosts yet,\nor has changed since the tag was read, is refused.",
         "summary": "Add hosts to a placement",
         "tags": [
           "Placements"
@@ -1147,7 +1147,7 @@
       }
     },
     "/api/v2/placements/{placementID}/servers/{serverID}/reconcile": {
-      "description": "Accepts reconciliation of one drifted server owned by a Placement: the\nservice converges the server to the placement's declared image. The\nbacking host and its pin are preserved; the server's local disk contents\nare lost. A no-op if the server already runs the placement's image.",
+      "description": "Accepts reconciliation of one drifted server owned by a Placement: the\nservice converges the server to the placement's declared image and,\nin Explicit lifecycle, its userData. The\nbacking host and its pin are preserved; the server's local disk contents\nare lost. An unchanged target is a no-op; an Explicit member that\nfailed at that target returns 409.",
       "parameters": [
         {
           "$ref": "#/components/parameters/placementIDParameter"
@@ -1158,7 +1158,7 @@
       ],
       "post": {
         "operationId": "reconcilePlacementServer",
-        "description": "Reconcile a placement server to the current Placement image.\nThe request has no body or client precondition.",
+        "description": "Reconcile a placement server to the current Placement image and,\nin Explicit lifecycle, userData.\nThe request has no body or client precondition.",
         "summary": "Reconcile placement server",
         "tags": [
           "Placement Servers"
@@ -2247,7 +2247,7 @@
             "type": "string"
           },
           "userData": {
-            "description": "Contains base64-encoded configuration information or scripts to\nuse upon launch.",
+            "description": "Contains base64-encoded configuration information or scripts to\nuse upon launch. On Placement update, omission keeps the stored\nvalue and an empty string clears it. Changes require Explicit\nlifecycle and do not update existing servers.",
             "type": "string",
             "format": "byte"
           }
@@ -2549,7 +2549,7 @@
         ],
         "properties": {
           "desiredState": {
-            "description": "The accepted desired state of the member, omitted for Legacy members.",
+            "description": "The accepted desired state of the member, omitted until the member exists.",
             "type": "string",
             "enum": [
               "Running",
@@ -2558,7 +2558,7 @@
             ]
           },
           "lifecycleState": {
-            "description": "The member's progress towards its desired state, omitted for\nLegacy members. An accepted Boot reads Provisioning and an\naccepted Drain reads Draining before the service has observed\nthem.",
+            "description": "The member's progress towards its desired state, omitted until\nthe member exists. An accepted Boot reads Provisioning and an\naccepted Drain reads Draining before the service has observed\nthem.",
             "type": "string",
             "enum": [
               "Provisioning",
@@ -2581,7 +2581,7 @@
             "minimum": 0
           },
           "entityTag": {
-            "description": "Opaque quoted strong tag identifying the member version the\nclient read: the member's identity, its desired-state version and\nthe Placement configuration generation. Omitted for Legacy\nmembers. Supply the original value in If-Match on Boot or Drain;\neither action accepts it, subject to its own state checks.",
+            "description": "Opaque quoted strong tag identifying the member version the\nclient read: the member's identity, its desired-state version and\nthe Placement configuration generation. Omitted until the member\nexists. Supply the original value in If-Match on Boot or Drain;\neither action accepts it, subject to its own state checks.",
             "type": "string"
           },
           "regionId": {
